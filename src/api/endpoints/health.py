@@ -3,6 +3,10 @@ from fastapi import APIRouter
 from src.core.config import settings
 from src.schemas.health import HealthResponse
 from src.app_logging.logger import get_logger
+from src.core.exceptions import (
+    ResourceNotFoundError,
+    ExternalServiceError,
+)
 
 router = APIRouter()
 logger = get_logger(__name__)
@@ -26,3 +30,4 @@ async def root():
         "message": "Enterprise Policy RAG Chatbot API",
         "environment": settings.APP_ENV,
     }
+    
