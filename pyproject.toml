@@ -3,11 +3,17 @@ name = "policy-ai"
 version = "0.1.0"
 requires-python = ">=3.12"
 dependencies = [
+    "faiss-cpu>=1.16.1",
     "fastapi>=0.167.0",
+    "langchain-text-splitters>=1.2.0",
+    "pillow>=13.0.0",
     "pydantic>=2.14.4",
     "pydantic-settings>=2.16.4",
+    "pymupdf>=2.2",
+    "pytesseract>=0.3.13",
     "python-dotenv>=1.2.4",
     "python-multipart>=0.0.34",
+    "sentence-transformers>=6.3.0",
     "uvicorn[standard]>=0.56.0",
 ]
 

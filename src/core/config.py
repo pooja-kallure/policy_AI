@@ -21,6 +21,18 @@ class Settings(BaseSettings):
     API_V1_PREFIX: str = "/api/v1"
 
     LOG_LEVEL: str = "INFO"
+    
+        # Embedding model settings
+    EMBEDDING_MODEL_NAME: str = "BAAI/bge-small-en-v1.5"
+    EMBEDDING_DEVICE: str = "cpu"
+    EMBEDDING_BATCH_SIZE: int = 32
+    EMBEDDING_NORMALIZE: bool = True
+    
+        # Document ingestion and OCR settings
+    OCR_ENABLED: bool = True
+    OCR_MIN_TEXT_CHARS: int = 30
+    TESSERACT_CMD: str = r"D:\ocr\tesseract.exe"
+    TESSDATA_DIR: str = r"D:\ocr\tessdata"
 
 
 @lru_cache
