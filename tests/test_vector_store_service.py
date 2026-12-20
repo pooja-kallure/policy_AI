@@ -88,3 +88,30 @@ def test_index_pdf_propagates_embedding_error():
             assert False, "Expected RuntimeError was not raised."
         except RuntimeError as exc:
             assert str(exc) == "Embedding generation failed"
+
+
+
+def test_save_index_calls_vector_store_save(tmp_path):
+    service = VectorStoreService()
+
+    with patch(
+        "src.vectorstore.vector_store_service.VECTOR_STORE_PATH",
+        tmp_path,
+    ):
+        with patch.object(service.vector_store, "save") as mock_save:
+            service.save_index()
+
+    mock_save.assert_called_once_with(tmp_path)
+
+
+def test_load_index_calls_vector_store_load(tmp_path):
+    service = VectorStoreService()
+
+    with patch(
+        "src.vectorstore.vector_store_service.VECTOR_STORE_PATH",
+        tmp_path,
+    ):
+        with patch.object(service.vector_store, "load") as mock_load:
+            service.load_index()
+
+    mock_load.assert_called_once_with(tmp_path)

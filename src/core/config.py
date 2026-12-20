@@ -33,6 +33,13 @@ class Settings(BaseSettings):
     OCR_MIN_TEXT_CHARS: int = 30
     TESSERACT_CMD: str = r"D:\ocr\tesseract.exe"
     TESSDATA_DIR: str = r"D:\ocr\tessdata"
+    
+        # Local LLM settings
+    LLM_BASE_URL: str = "http://127.0.0.1:8080/v1"
+    LLM_MODEL_NAME: str = "qwen2.5-1.5b-instruct"
+    LLM_TIMEOUT_SECONDS: int = 120
+    LLM_MAX_TOKENS: int = 512
+    LLM_TEMPERATURE: float = 0.2
 
 
 @lru_cache

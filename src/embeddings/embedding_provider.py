@@ -19,6 +19,22 @@ class EmbeddingProvider:
             "Embedding model loaded: %s",
             settings.EMBEDDING_MODEL_NAME,
         )
+        
+    
+    def count_tokens(self, text: str) -> int:
+        """Count tokens using the embedding model's tokenizer."""
+
+        if not isinstance(text, str) or not text.strip():
+            return 0
+
+        tokens = self.model.tokenizer(
+            text,
+            add_special_tokens=True,
+            truncation=False,
+        )
+
+        return len(tokens["input_ids"])
+
 
     def generate_embeddings(
         self,

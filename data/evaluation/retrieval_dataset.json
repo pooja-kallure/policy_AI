@@ -1,0 +1,12 @@
+[
+    {
+        "question": "How many earned leave days are employees entitled to?",
+        "source": "HR_policy.pdf",
+        "expected_pages": [36]
+    },
+    {
+        "question": "What are the different leave types and their annual entitlements?",
+        "source": "HR_policy.pdf",
+        "expected_pages": [38]
+    }
+]

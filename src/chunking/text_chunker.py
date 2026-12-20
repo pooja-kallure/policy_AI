@@ -4,17 +4,18 @@ from typing import Any
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
 from src.app_logging.logger import get_logger
+from src.embeddings.embedding_provider import embedding_provider
 
 logger = get_logger(__name__)
 
 
 class DocumentChunker:
-    """Split page-level documents into smaller text chunks."""
+    """Split documents into chunks within the embedding token limit."""
 
     def __init__(
         self,
-        chunk_size: int = 2000,
-        chunk_overlap: int = 400,
+        chunk_size: int = 400,
+        chunk_overlap: int = 60,
     ) -> None:
 
         if chunk_size <= 0:
@@ -28,17 +29,34 @@ class DocumentChunker:
                 "Chunk overlap must be smaller than chunk size."
             )
 
-        self.splitter = RecursiveCharacterTextSplitter(
-            chunk_size=chunk_size,
+        tokenizer = embedding_provider.model.tokenizer
+
+        # Reserve space for BGE special tokens.
+        special_tokens = tokenizer.num_special_tokens_to_add(pair=False)
+        effective_chunk_size = chunk_size - special_tokens
+
+        if effective_chunk_size <= chunk_overlap:
+            raise ValueError(
+                "Chunk size must leave enough room after special tokens "
+                "for the configured overlap."
+            )
+
+        self.chunk_size = chunk_size
+        self.chunk_overlap = chunk_overlap
+
+        self.splitter = RecursiveCharacterTextSplitter.from_huggingface_tokenizer(
+            tokenizer,
+            chunk_size=effective_chunk_size,
             chunk_overlap=chunk_overlap,
-            length_function=len,
             separators=["\n\n", "\n", ". ", " ", ""],
             keep_separator=True,
         )
 
         logger.info(
-            "Document chunker initialized | Chunk size: %s | Overlap: %s",
+            "Document chunker initialized | Token limit: %s | "
+            "Effective content limit: %s | Overlap: %s",
             chunk_size,
+            effective_chunk_size,
             chunk_overlap,
         )
 
@@ -46,7 +64,6 @@ class DocumentChunker:
         self,
         documents: list[dict[str, Any]],
     ) -> list[dict[str, Any]]:
-        """Split documents and preserve their metadata."""
 
         if not documents:
             logger.warning("No documents received for chunking.")

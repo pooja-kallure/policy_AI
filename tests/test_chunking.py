@@ -1,6 +1,7 @@
 
 import pytest
 
+from src.embeddings.embedding_provider import embedding_provider
 from src.chunking.text_chunker import DocumentChunker
 
 
@@ -25,7 +26,19 @@ def test_split_long_document(chunker):
     chunks = chunker.split_documents(documents)
 
     assert len(chunks) > 1
-    assert all(len(chunk["page_content"]) <= 200 for chunk in chunks)
+
+    token_counts = [
+        embedding_provider.count_tokens(chunk["page_content"])
+        for chunk in chunks
+    ]
+
+    print("Maximum token count:", max(token_counts))
+    print(
+        "Oversized chunks:",
+        [count for count in token_counts if count > 200],
+    )
+
+    assert all(count <= 200 for count in token_counts)
 
 
 def test_metadata_preservation(chunker):
@@ -54,7 +67,10 @@ def test_empty_page_is_skipped(chunker):
     documents = [
         {
             "page_content": "   ",
-            "metadata": {"source": "HR_policy.pdf", "page_number": 1},
+            "metadata": {
+                "source": "HR_policy.pdf",
+                "page_number": 1,
+            },
         }
     ]
 

@@ -1,3 +1,5 @@
+import json
+from pathlib import Path
 from typing import Any
 
 import faiss
@@ -107,4 +109,67 @@ class FAISSVectorStore:
             len(results),
         )
 
-        return results    
+        return results   
+    
+    
+    
+    def save(self, directory: str | Path) -> None:
+        """Save FAISS index and document metadata to disk."""
+
+        if self.index is None or self.index.ntotal == 0:
+            raise ValueError("Cannot save an empty FAISS index.")
+
+        if self.index.ntotal != len(self.documents):
+            raise ValueError("FAISS index and document count do not match.")
+
+        save_directory = Path(directory)
+        save_directory.mkdir(parents=True, exist_ok=True)
+
+        index_path = save_directory / "faiss.index"
+        metadata_path = save_directory / "documents.json"
+
+        faiss.write_index(self.index, str(index_path))
+
+        with metadata_path.open("w", encoding="utf-8") as file:
+            json.dump(self.documents, file, ensure_ascii=False, indent=4)
+
+        logger.info(
+            "FAISS index saved | Vectors: %s | Directory: %s",
+            self.index.ntotal,
+            save_directory,
+        )
+        
+    
+    def load(self, directory: str | Path) -> None:
+        """Load FAISS index and document metadata from disk."""
+
+        load_directory = Path(directory)
+
+        index_path = load_directory / "faiss.index"
+        metadata_path = load_directory / "documents.json"
+
+        if not index_path.exists() or not metadata_path.exists():
+            raise FileNotFoundError(
+                "FAISS index or document metadata file not found."
+            )
+
+        loaded_index = faiss.read_index(str(index_path))
+
+        with metadata_path.open("r", encoding="utf-8") as file:
+            loaded_documents = json.load(file)
+
+        if loaded_index.ntotal != len(loaded_documents):
+            raise ValueError(
+                "FAISS index and document count do not match."
+            )
+
+        self.index = loaded_index
+        self.documents = loaded_documents
+
+        logger.info(
+            "FAISS index loaded | Vectors: %s | Directory: %s",
+            self.index.ntotal,
+            load_directory,
+        )
+
+
